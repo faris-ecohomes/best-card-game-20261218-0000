@@ -318,7 +318,7 @@ function stageCover() {
   duel.enemyMax = 50;
   duel.poison = 4;
   duel.block = 6;
-  duel.energy = 2;
+  duel.energy = 3; // exactly enough to defy the marked 2-cost card (+1 flame tax)
   duel.ash = 3;
   duel.seals = 2;
   duel.ledger = [stagedCard('Standing Pyre', 'plain'), stagedCard('Venom Ledger', 'gilded')];

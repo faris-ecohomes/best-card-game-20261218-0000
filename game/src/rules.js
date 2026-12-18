@@ -187,10 +187,28 @@ export function defyBonus(run) {
   return 3 + (hasRelic(run, 'spark-knife') ? 4 : 0);
 }
 
+// The flame tax: a burn-marked card costs +1 energy to play. Defying
+// the mark is never free, which is what makes seal / feed / let-it-burn
+// real answers instead of decorations. Simulation showed marks almost
+// never burned without it (0.1 cards per run); with the tax the fire
+// collects often enough that the choice matters every turn.
+export function effectiveCost(run, card) {
+  const duel = run.duel;
+  return card.cost + (duel && duel.marks.includes(card.uid) ? 1 : 0);
+}
+
 export function canPlay(run, card) {
   const duel = run.duel;
   if (!duel || duel.over) return { ok: false, why: 'The duel is over.' };
-  if (card.cost > duel.energy) return { ok: false, why: `Needs ${card.cost} energy.` };
+  const cost = effectiveCost(run, card);
+  if (cost > duel.energy) {
+    return {
+      ok: false,
+      why: duel.marks.includes(card.uid)
+        ? `Marked: needs ${cost} energy (flame tax +1). Seal, feed, or let it burn.`
+        : `Needs ${cost} energy.`,
+    };
+  }
   if (card.type === 'ledger' && duel.ledger.length >= 4) {
     return { ok: false, why: 'Ledger row is full (4).' };
   }
@@ -262,7 +280,7 @@ export function playCard(run, uid) {
   const legal = canPlay(run, card);
   if (!legal.ok) return { ok: false, why: legal.why, events: [] };
   const events = [];
-  duel.energy -= card.cost;
+  duel.energy -= effectiveCost(run, card);
   duel.hand.splice(idx, 1);
   run.stats.played += 1;
   duel.suitPlays[card.suit] += 1;
@@ -550,7 +568,7 @@ export function forecast(run, uid) {
   const defied = duel.marks.includes(card.uid);
   const bonus = resonance + (defied ? defyBonus(run) : 0);
   const legal = canPlay(run, card);
-  plan.push(`${card.name} — ${card.cost} energy, ${SUITS[card.suit].name} ${card.type}`);
+  plan.push(`${card.name} — ${effectiveCost(run, card)} energy${defied ? ' (flame tax +1)' : ''}, ${SUITS[card.suit].name} ${card.type}`);
   plan.push(cardRulesText(card));
   if (!legal.ok) plan.push(`Cannot play: ${legal.why}`);
   let lethal = false;

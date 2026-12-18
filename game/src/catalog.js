@@ -282,15 +282,17 @@ export const BOSSES = [
 ];
 
 // The 8-duel ladder: HP and strike grow, bosses at duels 4 and 8.
+// Tuned against tools/simulate.mjs (greedy autoplay, 300 runs each):
+// story ~90% wins, standard roughly half, ashen a real climb.
 export const DUEL_LADDER = [
-  { hp: 34, strike: 6, reward: 'card' },
-  { hp: 42, strike: 7, reward: 'card' },
-  { hp: 50, strike: 8, reward: 'card' },
-  { hp: 64, strike: 9, reward: 'relic', boss: true },
-  { hp: 58, strike: 9, reward: 'card' },
-  { hp: 66, strike: 10, reward: 'card' },
-  { hp: 74, strike: 11, reward: 'card' },
-  { hp: 92, strike: 12, reward: 'crown', boss: true },
+  { hp: 36, strike: 6, reward: 'card' },
+  { hp: 44, strike: 7, reward: 'card' },
+  { hp: 52, strike: 8, reward: 'card' },
+  { hp: 66, strike: 9, reward: 'relic', boss: true },
+  { hp: 60, strike: 9, reward: 'card' },
+  { hp: 68, strike: 10, reward: 'card' },
+  { hp: 76, strike: 10, reward: 'card' },
+  { hp: 94, strike: 11, reward: 'crown', boss: true },
 ];
 
 // Relics: run-long rule bends, chosen at the title screen and after the

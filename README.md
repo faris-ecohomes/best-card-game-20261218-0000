@@ -12,7 +12,8 @@ gone, you take the fire, and you keep the ash.
 
 Every turn is one decision with four answers:
 
-- **Play it** — defy the mark for bonus power and ash.
+- **Play it** — defy the mark for bonus power and ash (the flame tax makes
+  a marked card cost +1 energy, so defying is never free).
 - **Seal it (S)** — spend a wax seal; the flame slides off.
 - **Feed it (F)** — sacrifice a cheaper card to the fire instead.
 - **Let it burn** — lose the card, bleed, and bank the ash.

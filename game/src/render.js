@@ -230,7 +230,7 @@ export function drawCard(ctx, card, x, y, w, h, opts) {
     ctx.strokeStyle = '#ffd23c';
     ctx.stroke();
     ctx.restore();
-    text(ctx, 'BURNS AT END OF TURN', x + w / 2, y + h * 0.40 + 6, 14.5, '#ffffff', 'center', 900);
+    text(ctx, 'BURNS — +1⚡ TO DEFY', x + w / 2, y + h * 0.40 + 6, 14.5, '#ffffff', 'center', 900);
     drawFlame(ctx, x + 14, y + 6, 11, 34 + Math.sin(time * 7) * 5);
     drawFlame(ctx, x + w - 14, y + 6, 11, 30 + Math.cos(time * 6.3) * 5);
   }
@@ -546,8 +546,8 @@ function drawHand(ctx, game, ui) {
       marked,
       hover: hovered,
       selected: duel.selectedUid === card.uid,
-      affordable: card.cost <= duel.energy,
-      dim: card.cost > duel.energy && !marked,
+      affordable: card.cost + (marked ? 1 : 0) <= duel.energy,
+      dim: card.cost + (marked ? 1 : 0) > duel.energy && !marked,
       hotkey: String(i + 1),
       angle: hand.length > 1 ? (i - (hand.length - 1) / 2) * 0.012 : 0,
     });
