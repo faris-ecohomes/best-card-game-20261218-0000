@@ -576,8 +576,7 @@ export function forecast(run, uid) {
     let dmg = card.power + bonus;
     if (duel.vulnerable > 0) dmg = Math.floor(dmg * 1.5);
     const through = Math.max(0, dmg - duel.enemyBlock);
-    plan.push(`Hits for ${dmg}${duel.enemyBlock ? ` (${through} through block)` : ''}`);
-    plan.push(`Warden ${duel.enemyHp} → ${Math.max(0, duel.enemyHp - through)} HP`);
+    plan.push(`Hits ${dmg}${duel.enemyBlock ? ` (${through} through block)` : ''}: warden ${duel.enemyHp} → ${Math.max(0, duel.enemyHp - through)} HP`);
     lethal = through >= duel.enemyHp;
     if (lethal) plan.push('LETHAL — this ends the duel.');
   }
@@ -594,7 +593,7 @@ export function forecast(run, uid) {
       : `Spectrum ${distinct}/3 suits this turn`);
   }
   if (duel.ledger.length) {
-    chain.push(`Ledger ticks next turn: ${duel.ledger.map((c) => c.name).join(', ')}`);
+    chain.push(`Ledger row ticks: ${duel.ledger.length} card(s) next turn`);
   }
   if (duel.poison) chain.push(`Poison ${duel.poison} ticks at turn start`);
   const intent = duel.intent;
@@ -610,13 +609,12 @@ export function forecast(run, uid) {
     } else {
       fix.push(`${m.name} is MARKED and burns at end of turn`);
     }
-    fix.push(`Seal it: ${duel.seals} seal(s) left, card stays safe`);
     const sacrifices = duel.hand.filter((c) => !duel.marks.includes(c.uid));
-    if (sacrifices.length) {
-      const cheap = [...sacrifices].sort((a, b) => a.cost - b.cost || a.power - b.power)[0];
-      fix.push(`Feed the fire ${cheap.name} instead, +1 ash`);
-    }
-    fix.push(`Let it burn: lose the card, take ${burnDamageFor(run, m)}, gain ash`);
+    const cheap = sacrifices.length
+      ? [...sacrifices].sort((a, b) => a.cost - b.cost || a.power - b.power)[0]
+      : null;
+    fix.push(`Seal (S): ${duel.seals} left${cheap ? ` • Feed (F): ${cheap.name}` : ''}`);
+    fix.push(`Let it burn: take ${burnDamageFor(run, m)}, gain ash`);
   }
   return { card, plan, chain, fix, lethal };
 }

@@ -166,9 +166,10 @@ export function drawCard(ctx, card, x, y, w, h, opts) {
   ctx.fill();
   ctx.restore();
   drawSuitShape(ctx, card.suit, x + w - 17, y + h * 0.105, Math.min(13, w * 0.09), '#ffffff');
-  const nameLines = wrapText(ctx, card.name, w - 52, 14.5, 900).slice(0, 2);
+  const nameSize = card.name.length > 14 && w < 140 ? 12 : (card.name.length > 19 ? 12.5 : 14.5);
+  const nameLines = wrapText(ctx, card.name, w - 52, nameSize, 900).slice(0, 2);
   nameLines.forEach((line, i) => {
-    text(ctx, line, x + 34, y + 21 + i * 15, 14.5, suit.ink, 'left', 900);
+    text(ctx, line, x + 34, y + 21 + i * 14, nameSize, suit.ink, 'left', 900);
   });
   // Cost orb
   ctx.save();
@@ -230,7 +231,7 @@ export function drawCard(ctx, card, x, y, w, h, opts) {
     ctx.strokeStyle = '#ffd23c';
     ctx.stroke();
     ctx.restore();
-    text(ctx, 'BURNS — +1⚡ TO DEFY', x + w / 2, y + h * 0.40 + 6, 14.5, '#ffffff', 'center', 900);
+    text(ctx, 'BURNS! +1⚡ DEFY', x + w / 2, y + h * 0.40 + 5, Math.min(14.5, w * 0.105), '#ffffff', 'center', 900);
     drawFlame(ctx, x + 14, y + 6, 11, 34 + Math.sin(time * 7) * 5);
     drawFlame(ctx, x + w - 14, y + 6, 11, 30 + Math.cos(time * 6.3) * 5);
   }
@@ -246,6 +247,30 @@ export function drawCard(ctx, card, x, y, w, h, opts) {
     ctx.restore();
   }
   ctx.restore();
+}
+
+// Ledger cards on the table get a compact face: art, name, and the one
+// line that matters — what it ticks for each turn.
+function drawLedgerMini(ctx, card, x, y, w, h, time) {
+  const suit = SUITS[card.suit];
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 10);
+  ctx.fillStyle = card.flipped > 0 ? '#e8d3c8' : '#f7ecd4';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = card.flipped > 0 ? RED : suit.deep;
+  ctx.stroke();
+  ctx.restore();
+  drawCardArt(ctx, card, x + 5, y + 5, w - 10, 44, time);
+  const nameLines = wrapText(ctx, card.name, w - 10, 11, 900).slice(0, 2);
+  nameLines.forEach((line, i) => {
+    text(ctx, line, x + w / 2, y + 63 + i * 12, 11, '#33241a', 'center', 900);
+  });
+  const tick = card.effect === 'tickDraw' ? 'draw 1/turn'
+    : `${card.effect.replace('tick', '').toLowerCase()} ${card.power}/turn`;
+  text(ctx, card.flipped > 0 ? 'STOLEN' : tick, x + w / 2, y + h - 8, 11.5,
+    card.flipped > 0 ? RED : suit.deep, 'center', 900);
+  drawSuitShape(ctx, card.suit, x + 12, y + 14, 7, '#ffffff');
 }
 
 function scaleStrip(ctx, x, y, align) {
@@ -294,7 +319,9 @@ function drawTitle(ctx, game, ui) {
     makeCardDef(0, 1), makeCardDef(9, 4), makeCardDef(18, 10),
     makeCardDef(27, 5), makeCardDef(5, 8),
   ];
-  samples.forEach((def, i) => {
+  // Marked sample drawn last so its ribbon sits on top of the fan.
+  [0, 1, 3, 4, 2].forEach((i) => {
+    const def = samples[i];
     const card = { ...def, uid: -i - 1, sealed: i === 3 };
     const x = 84 + i * 118;
     const y = 232 + Math.abs(i - 2) * 16;
@@ -368,8 +395,8 @@ function drawDuel(ctx, game, ui) {
     text(ctx, String(i + 1), x, 40, 13, '#160b06', 'center', 900);
   }
   text(ctx, `Duel ${run.duelIndex + 1}/8 — ${duel.warden.name}`,
-    512, 43, 19, INK, 'left', 900);
-  scaleStrip(ctx, 1252, 43, 'right');
+    512, 43, 18, INK, 'left', 900);
+  text(ctx, '432 cards • 24 wardens', 1252, 43, 15, DIM, 'right', 700);
 
   drawPlanPanel(ctx, game, ui);
   drawArena(ctx, game, ui);
@@ -379,14 +406,14 @@ function drawDuel(ctx, game, ui) {
   // Burn banner above the hand: the one sentence the game is about.
   if (marked.length) {
     const names = marked.map((c) => c.name).join(' + ');
-    panel(ctx, 330, 468, 620, 40, 'rgba(90,18,10,0.95)', RED);
-    drawFlame(ctx, 356, 504, 12, 30 + Math.sin(time * 8) * 4);
+    panel(ctx, 292, 468, 626, 40, 'rgba(90,18,10,0.95)', RED);
+    drawFlame(ctx, 318, 504, 12, 30 + Math.sin(time * 8) * 4);
     text(ctx, `BURN MARK: ${names} burns at end of turn — play it, seal (S), feed (F)`,
-      640, 494, 16.5, '#ffe9d9', 'center', 900);
+      605, 494, 16, '#ffe9d9', 'center', 900);
   } else if (duel.feedMode) {
-    panel(ctx, 330, 468, 620, 40, 'rgba(90,50,10,0.95)', '#ffd23c');
+    panel(ctx, 292, 468, 626, 40, 'rgba(90,50,10,0.95)', '#ffd23c');
     text(ctx, 'FEED MODE: click a card to sacrifice it to the fire (F / Esc cancels)',
-      640, 494, 16.5, '#fff3d9', 'center', 900);
+      605, 494, 16, '#fff3d9', 'center', 900);
   }
 }
 
@@ -399,12 +426,12 @@ function drawPlanPanel(ctx, game, ui) {
   panel(ctx, 12, 68, 264, 396);
   let y = 96;
   const section = (title, lines, color) => {
-    text(ctx, title, 28, y, 17, color, 'left', 900);
-    y += 6;
-    for (const line of lines.slice(0, 5)) {
-      y = wrapped(ctx, `• ${line}`, 28, y + 17, 232, 13.5, INK, 16) + 2;
+    text(ctx, title, 28, y, 16, color, 'left', 900);
+    y += 4;
+    for (const line of lines.slice(0, 4)) {
+      y = wrapped(ctx, `• ${line}`, 28, y + 15, 232, 12.5, INK, 14.5) + 1;
     }
-    y += 10;
+    y += 8;
   };
   section('PLAN', fc.plan, '#ffd23c');
   section('CHAIN', fc.chain, '#7fd4ea');
@@ -466,9 +493,7 @@ function drawArena(ctx, game, ui) {
     const x = 352 + i * 86;
     const card = duel.ledger[i];
     if (card) {
-      drawCard(ctx, card, x, 336, 78, 110, {
-        time, flipped: card.flipped > 0, affordable: true,
-      });
+      drawLedgerMini(ctx, card, x, 336, 78, 110, time);
     } else {
       ctx.save();
       roundRect(ctx, x, 336, 78, 110, 10);
@@ -528,14 +553,20 @@ function drawHand(ctx, game, ui) {
   const duel = run.duel;
   const time = game.time;
   const hand = duel.hand;
-  const cardW = 132;
-  const cardH = 186;
-  const spacing = hand.length <= 1 ? 0 : Math.min(122, 640 / (hand.length - 1));
+  const cardW = 122;
+  const cardH = 172;
+  const spacing = hand.length <= 1 ? 0 : Math.min(106, 530 / (hand.length - 1));
   const totalW = cardW + spacing * Math.max(0, hand.length - 1);
-  const startX = 640 - totalW / 2;
+  const startX = 605 - totalW / 2;
   const baseY = VIEW_H - cardH - 12;
-  text(ctx, 'YOUR HAND — click or press 1-7 to play', 640, baseY - 8, 14, DIM, 'center', 700);
-  hand.forEach((card, i) => {
+  // Draw plain cards first, marked/hovered last, so the BURNS ribbon
+  // is never hidden under a neighbour.
+  const order = hand.map((card, i) => ({ card, i })).sort((a, b) => {
+    const rank = (e) => (duel.marks.includes(e.card.uid) ? 2 : 0)
+      + (ui.hoverUid === e.card.uid ? 1 : 0);
+    return rank(a) - rank(b);
+  });
+  order.forEach(({ card, i }) => {
     const marked = duel.marks.includes(card.uid);
     const hovered = ui.hoverUid === card.uid;
     const x = startX + i * spacing;
